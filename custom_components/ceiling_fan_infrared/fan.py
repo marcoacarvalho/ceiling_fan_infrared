@@ -3,7 +3,7 @@
 import math
 from typing import Any, Self, override
 
-from infrared_protocols.codes.generic.e27_fan_light import E27FanLightCode
+from .codes import E27FanLightCode
 
 from homeassistant.components.fan import FanEntity, FanEntityFeature
 from homeassistant.components.infrared import InfraredEmitterConsumerEntity
