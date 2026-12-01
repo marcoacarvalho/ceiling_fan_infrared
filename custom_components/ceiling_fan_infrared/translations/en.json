@@ -1,0 +1,30 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "This infrared emitter is already controlling an E27 fan light.",
+            "no_infrared_emitters": "No infrared emitter entities found. Please set up an infrared device first."
+        },
+        "step": {
+            "reconfigure": {
+                "data": {
+                    "infrared_entity_id": "Infrared emitter"
+                },
+                "data_description": {
+                    "infrared_entity_id": "The infrared emitter entity to use for sending commands."
+                },
+                "description": "Change the infrared emitter that points at your E27 screw-in fan light (14-key remote).",
+                "title": "Reconfigure E27 Fan Light Infrared device"
+            },
+            "user": {
+                "data": {
+                    "infrared_entity_id": "Infrared emitter"
+                },
+                "data_description": {
+                    "infrared_entity_id": "The infrared emitter entity to use for sending commands."
+                },
+                "description": "Select the infrared emitter that points at your E27 screw-in fan light (14-key remote).",
+                "title": "Set up E27 Fan Light Infrared device"
+            }
+        }
+    }
+}
