@@ -17,7 +17,7 @@ The remote has 14 keys. This integration uses the 9 keys that control the fan an
 - Brightness up and down
 - Color warmer and cooler
 
-The timer (1 h, 2 h, 4 h), natural wind and M keys are not supported yet. Remotes for RGB-light models use a different code set and are not supported.
+The timer (1 h, 2 h, 4 h) and M keys are not supported yet. Remotes for RGB-light models use a different code set and are not supported.
 
 ## Prerequisites
 
