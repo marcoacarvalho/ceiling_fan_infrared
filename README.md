@@ -77,6 +77,7 @@ Both entities use assumed state, because infrared is one-way and the fan light c
 
 ## Troubleshooting
 
+- HACS checks custom repositories for new releases every 48 hours. To see a new release immediately, open the integration in HACS and choose **Refresh information**.
 - Make sure the infrared emitter entity exists and is available.
 - Point the IR LED at the fan light and remove obstructions; bright sunlight can reduce IR range.
 - If the emitter entity ID changed, use the integration **Reconfigure** option.
