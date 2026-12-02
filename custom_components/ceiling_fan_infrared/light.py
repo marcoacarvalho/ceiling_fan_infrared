@@ -24,10 +24,10 @@ PARALLEL_UPDATES = 1
 # The remote has no absolute brightness or color temperature commands, only a
 # key that steps one level up or down. The integration assumes a fixed number
 # of levels and keeps track of the level it last stepped to. The 14-key remote
-# takes 17 brightness steps between the lowest and highest level and 12 color
+# takes 17 brightness steps between the lowest and highest level and 17 color
 # temperature steps between the warmest and coolest level.
 BRIGHTNESS_LEVELS = 18
-COLOR_TEMP_LEVELS = 13
+COLOR_TEMP_LEVELS = 18
 MIN_COLOR_TEMP_KELVIN = 2700
 MAX_COLOR_TEMP_KELVIN = 6500
 
