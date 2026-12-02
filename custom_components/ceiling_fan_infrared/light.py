@@ -24,15 +24,19 @@ PARALLEL_UPDATES = 1
 # The remote has no absolute brightness or color temperature commands, only a
 # key that steps one level up or down. The integration assumes a fixed number
 # of levels and keeps track of the level it last stepped to. The 14-key remote
-# takes 17 brightness steps between the lowest and highest level and 17 color
+# takes 17 brightness steps between the lowest and highest level and 23 color
 # temperature steps between the warmest and coolest level.
 BRIGHTNESS_LEVELS = 18
-COLOR_TEMP_LEVELS = 18
+COLOR_TEMP_LEVELS = 24
 MIN_COLOR_TEMP_KELVIN = 2700
 MAX_COLOR_TEMP_KELVIN = 6500
 
 # A short gap gives the receiver time to process each key before the next one.
 STEP_DELAY = 0.2
+
+# Extra presses when driving to an end. The remote clamps at the ends, so the
+# extra presses are harmless, and they cover an occasional dropped IR frame.
+HOMING_OVERSHOOT = 4
 
 
 def _brightness_to_level(brightness: int) -> int:
@@ -220,14 +224,16 @@ class CeilingFanIrLightEntity(
             # even when the light already has a brightness set by the remote.
             if target_level - 1 <= BRIGHTNESS_LEVELS - target_level:
                 await self._async_send_steps(
-                    E27FanLightCode.LIGHT_BRIGHTNESS_DOWN, BRIGHTNESS_LEVELS - 1
+                    E27FanLightCode.LIGHT_BRIGHTNESS_DOWN,
+                    BRIGHTNESS_LEVELS - 1 + HOMING_OVERSHOOT,
                 )
                 await self._async_send_steps(
                     E27FanLightCode.LIGHT_BRIGHTNESS_UP, target_level - 1
                 )
             else:
                 await self._async_send_steps(
-                    E27FanLightCode.LIGHT_BRIGHTNESS_UP, BRIGHTNESS_LEVELS - 1
+                    E27FanLightCode.LIGHT_BRIGHTNESS_UP,
+                    BRIGHTNESS_LEVELS - 1 + HOMING_OVERSHOOT,
                 )
                 await self._async_send_steps(
                     E27FanLightCode.LIGHT_BRIGHTNESS_DOWN,
@@ -262,14 +268,16 @@ class CeilingFanIrLightEntity(
             # the light already has a color temperature set by the remote.
             if target_level <= (COLOR_TEMP_LEVELS - 1) - target_level:
                 await self._async_send_steps(
-                    E27FanLightCode.LIGHT_COLOR_WARMER, COLOR_TEMP_LEVELS - 1
+                    E27FanLightCode.LIGHT_COLOR_WARMER,
+                    COLOR_TEMP_LEVELS - 1 + HOMING_OVERSHOOT,
                 )
                 await self._async_send_steps(
                     E27FanLightCode.LIGHT_COLOR_COOLER, target_level
                 )
             else:
                 await self._async_send_steps(
-                    E27FanLightCode.LIGHT_COLOR_COOLER, COLOR_TEMP_LEVELS - 1
+                    E27FanLightCode.LIGHT_COLOR_COOLER,
+                    COLOR_TEMP_LEVELS - 1 + HOMING_OVERSHOOT,
                 )
                 await self._async_send_steps(
                     E27FanLightCode.LIGHT_COLOR_WARMER,
