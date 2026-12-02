@@ -26,5 +26,12 @@
                 "title": "Set up E27 Fan Light Infrared device"
             }
         }
+    },
+    "entity": {
+        "light": {
+            "light": {
+                "name": "Light"
+            }
+        }
     }
 }

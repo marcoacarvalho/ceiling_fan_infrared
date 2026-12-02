@@ -1,6 +1,6 @@
 # E27 Fan Light Infrared
 
-Custom Home Assistant integration to control the fan of an E27 screw-in fan light using its 14-key infrared remote and an infrared emitter already configured in Home Assistant.
+Custom Home Assistant integration to control the fan and light of an E27 screw-in fan light using its 14-key infrared remote and an infrared emitter already configured in Home Assistant.
 
 > This is a custom integration, not an official Home Assistant integration.
 
@@ -8,11 +8,18 @@ Custom Home Assistant integration to control the fan of an E27 screw-in fan ligh
 
 This integration supports E27 screw-in fan lights and similar ceiling fans that ship with the widespread 14-key generic infrared remote. They are sold as unbranded products and under many different brand names, mostly through marketplaces such as AliExpress, Amazon and eBay, and they all share the same remote.
 
-The remote has 14 keys. This integration currently uses the 4 keys that control the fan: a fan toggle and three fan speeds. The remote light keys and timer/natural wind/M keys are not supported yet. Remotes for RGB-light models use a different code set and are not supported.
+The remote has 14 keys. This integration uses the 9 keys that control the fan and the light:
+
+- Fan toggle and three fan speeds
+- Light toggle
+- Brightness up and down
+- Color warmer and cooler
+
+The timer (1 h, 2 h, 4 h), natural wind and M keys are not supported yet. Remotes for RGB-light models use a different code set and are not supported.
 
 ## Prerequisites
 
-- Home Assistant 2026.12.0 or newer
+- Home Assistant 2026.11.0 or newer
 - An [Infrared](https://www.home-assistant.io/integrations/infrared/) emitter entity already set up (for example, an ESPHome device with an IR LED pointed at the fan light)
 
 ## Installation
@@ -37,20 +44,40 @@ The remote has 14 keys. This integration currently uses the 4 keys that control 
 3. Search for **E27 Fan Light Infrared**.
 4. Select the infrared emitter that points at your E27 fan light.
 
-## Behavior and limitations
+The integration creates two entities on one device: a fan and a light.
 
-- Infrared is one-way: the fan cannot report its actual state. The integration assumes state based on commands it sends.
-- The 14-key remote uses a single toggle key for on/off. Turning the fan on or off always sends the toggle command because the assumed state can become stale if the physical remote is used.
-- Until the first command is sent, the on/off state is unknown. After that, assumed state and last known speed are remembered across restarts/reloads.
-- Setting speed to 0% turns the fan off.
+## Entities and behavior
+
+Both entities use assumed state, because infrared is one-way and the fan light cannot report its actual state back to Home Assistant.
+
+### Fan
+
+- Turn on, turn off, and set one of the three speeds (33 %, 66 %, and 100 %).
+- The remote has a single toggle key for on/off. Turning the fan on or off always sends the toggle command, because the assumed state can become stale if the physical remote is used.
+- The last known speed is kept when the fan is turned off.
+- Setting the speed to 0 % turns the fan off.
+- Until the first command is sent, the on/off state and speed are unknown.
+
+### Light
+
+- Turn on, turn off, set the brightness, and set the color temperature.
+- The remote has a single toggle key for on/off. Turning the light on or off always sends the toggle command.
+- Brightness and color temperature are relative on the remote: each press of brightness up/down or color warmer/cooler steps one level. The integration tracks the assumed level and sends the required number of steps.
+- The brightness and color temperature are assumed to have a fixed number of levels. The defaults are 10 brightness levels and 5 color temperature levels between 2700 K and 6500 K. If your remote steps differently, the sliders may not match the physical light exactly.
+- The last known brightness and color temperature are kept when the light is turned off.
+- Until the first command is sent, the on/off state, brightness and color temperature are unknown.
+
+### Shared limitations
+
+- If the fan light is also controlled with the original remote, Home Assistant is not aware of those changes and its assumed state can drift.
 - Each infrared emitter can control only one E27 fan light in this integration.
-- The light is not supported yet.
 
 ## Troubleshooting
 
 - Make sure the infrared emitter entity exists and is available.
 - Point the IR LED at the fan light and remove obstructions; bright sunlight can reduce IR range.
 - If the emitter entity ID changed, use the integration **Reconfigure** option.
+- If the brightness or color temperature slider does not reach the value you expect, the remote likely uses a different number of steps than the defaults. Open an issue with what you observe.
 
 ## Development
 

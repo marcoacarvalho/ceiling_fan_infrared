@@ -3,8 +3,6 @@
 import math
 from typing import Any, Self, override
 
-from .codes import E27FanLightCode
-
 from homeassistant.components.fan import FanEntity, FanEntityFeature
 from homeassistant.components.infrared import InfraredEmitterConsumerEntity
 from homeassistant.config_entries import ConfigEntry
@@ -16,6 +14,7 @@ from homeassistant.util.percentage import (
     ranged_value_to_percentage,
 )
 
+from .codes import E27FanLightCode
 from .const import CONF_INFRARED_ENTITY_ID
 from .entity import CeilingFanIrBaseEntity
 
@@ -102,12 +101,11 @@ class CeilingFanIrFanEntity(
     async def async_added_to_hass(self) -> None:
         """Restore the assumed state from the extra restore data."""
         await super().async_added_to_hass()
-        if (extra_data := await self.async_get_last_extra_data()) is not None:
-            if (
-                restored := CeilingFanIrRestoreData.from_dict(extra_data.as_dict())
-            ) is not None:
-                self._attr_is_on = restored.is_on
-                self._attr_percentage = restored.percentage
+        if (extra_data := await self.async_get_last_extra_data()) is not None and (
+            restored := CeilingFanIrRestoreData.from_dict(extra_data.as_dict())
+        ) is not None:
+            self._attr_is_on = restored.is_on
+            self._attr_percentage = restored.percentage
 
     @property
     @override
