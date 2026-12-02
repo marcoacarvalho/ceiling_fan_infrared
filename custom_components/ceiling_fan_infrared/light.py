@@ -23,9 +23,10 @@ PARALLEL_UPDATES = 1
 
 # The remote has no absolute brightness or color temperature commands, only a
 # key that steps one level up or down. The integration assumes a fixed number
-# of levels and keeps track of the level it last stepped to.
-BRIGHTNESS_STEPS = 10
-COLOR_TEMP_STEPS = 5
+# of levels and keeps track of the level it last stepped to. The 14-key remote
+# takes 17 brightness steps between the lowest and highest level.
+BRIGHTNESS_LEVELS = 18
+COLOR_TEMP_LEVELS = 5
 MIN_COLOR_TEMP_KELVIN = 2700
 MAX_COLOR_TEMP_KELVIN = 6500
 
@@ -35,13 +36,13 @@ STEP_DELAY = 0.2
 
 def _brightness_to_level(brightness: int) -> int:
     """Map a Home Assistant brightness to an assumed remote level."""
-    level = round(brightness * BRIGHTNESS_STEPS / 255)
-    return max(1, min(BRIGHTNESS_STEPS, level))
+    level = 1 + round((brightness - 1) * (BRIGHTNESS_LEVELS - 1) / 254)
+    return max(1, min(BRIGHTNESS_LEVELS, level))
 
 
 def _level_to_brightness(level: int) -> int:
     """Map an assumed remote level to a Home Assistant brightness."""
-    return round(level * 255 / BRIGHTNESS_STEPS)
+    return 1 + round((level - 1) * 254 / (BRIGHTNESS_LEVELS - 1))
 
 
 def _kelvin_to_level(kelvin: int) -> int:
@@ -49,13 +50,13 @@ def _kelvin_to_level(kelvin: int) -> int:
     ratio = (kelvin - MIN_COLOR_TEMP_KELVIN) / (
         MAX_COLOR_TEMP_KELVIN - MIN_COLOR_TEMP_KELVIN
     )
-    level = round(ratio * (COLOR_TEMP_STEPS - 1))
-    return max(0, min(COLOR_TEMP_STEPS - 1, level))
+    level = round(ratio * (COLOR_TEMP_LEVELS - 1))
+    return max(0, min(COLOR_TEMP_LEVELS - 1, level))
 
 
 def _level_to_kelvin(level: int) -> int:
     """Map an assumed remote level to a color temperature."""
-    ratio = level / (COLOR_TEMP_STEPS - 1)
+    ratio = level / (COLOR_TEMP_LEVELS - 1)
     return round(
         MIN_COLOR_TEMP_KELVIN + ratio * (MAX_COLOR_TEMP_KELVIN - MIN_COLOR_TEMP_KELVIN)
     )
@@ -216,20 +217,20 @@ class CeilingFanIrLightEntity(
             # time and clamps at the ends, so drive the light to the nearest end
             # first and then step to the target. This makes the result correct
             # even when the light already has a brightness set by the remote.
-            if target_level - 1 <= BRIGHTNESS_STEPS - target_level:
+            if target_level - 1 <= BRIGHTNESS_LEVELS - target_level:
                 await self._async_send_steps(
-                    E27FanLightCode.LIGHT_BRIGHTNESS_DOWN, BRIGHTNESS_STEPS
+                    E27FanLightCode.LIGHT_BRIGHTNESS_DOWN, BRIGHTNESS_LEVELS - 1
                 )
                 await self._async_send_steps(
                     E27FanLightCode.LIGHT_BRIGHTNESS_UP, target_level - 1
                 )
             else:
                 await self._async_send_steps(
-                    E27FanLightCode.LIGHT_BRIGHTNESS_UP, BRIGHTNESS_STEPS
+                    E27FanLightCode.LIGHT_BRIGHTNESS_UP, BRIGHTNESS_LEVELS - 1
                 )
                 await self._async_send_steps(
                     E27FanLightCode.LIGHT_BRIGHTNESS_DOWN,
-                    BRIGHTNESS_STEPS - target_level,
+                    BRIGHTNESS_LEVELS - target_level,
                 )
         else:
             current_level = _brightness_to_level(self._attr_brightness)
@@ -258,20 +259,20 @@ class CeilingFanIrLightEntity(
             # The physical level is unknown. Drive the light to the nearest end
             # first, then step to the target, so the result is correct even when
             # the light already has a color temperature set by the remote.
-            if target_level <= (COLOR_TEMP_STEPS - 1) - target_level:
+            if target_level <= (COLOR_TEMP_LEVELS - 1) - target_level:
                 await self._async_send_steps(
-                    E27FanLightCode.LIGHT_COLOR_WARMER, COLOR_TEMP_STEPS
+                    E27FanLightCode.LIGHT_COLOR_WARMER, COLOR_TEMP_LEVELS - 1
                 )
                 await self._async_send_steps(
                     E27FanLightCode.LIGHT_COLOR_COOLER, target_level
                 )
             else:
                 await self._async_send_steps(
-                    E27FanLightCode.LIGHT_COLOR_COOLER, COLOR_TEMP_STEPS
+                    E27FanLightCode.LIGHT_COLOR_COOLER, COLOR_TEMP_LEVELS - 1
                 )
                 await self._async_send_steps(
                     E27FanLightCode.LIGHT_COLOR_WARMER,
-                    (COLOR_TEMP_STEPS - 1) - target_level,
+                    (COLOR_TEMP_LEVELS - 1) - target_level,
                 )
         else:
             current_level = _kelvin_to_level(self._attr_color_temp_kelvin)
