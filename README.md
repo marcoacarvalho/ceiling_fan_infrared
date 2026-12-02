@@ -8,6 +8,8 @@ Custom Home Assistant integration to control the fan and light of an E27 screw-i
 
 This integration supports E27 screw-in fan lights and similar ceiling fans that ship with the widespread 14-key generic infrared remote. They are sold as unbranded products and under many different brand names, mostly through marketplaces such as AliExpress, Amazon and eBay, and they all share the same remote.
 
+![E27 screw-in fan light with its 14-key infrared remote](docs/images/ceiling-fan-remote.jpg)
+
 The remote has 14 keys. This integration uses the 9 keys that control the fan and the light:
 
 - Fan toggle and three fan speeds
