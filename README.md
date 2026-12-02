@@ -66,7 +66,7 @@ Both entities use assumed state, because infrared is one-way and the fan light c
 - The remote has a single toggle key for on/off. Turning the light on or off always sends the toggle command.
 - Brightness and color temperature are relative on the remote: each press of brightness up/down or color warmer/cooler steps one level. The integration tracks the assumed level and sends the required number of steps.
 - The first time you change brightness or color temperature, the integration does not know the physical level. It drives the light to the nearest end of the range and then steps to the target, so the result is correct even if the light was set with the original remote. This sends several IR commands and can take a couple of seconds; later changes step directly.
-- The remote has 18 brightness levels (17 presses between the lowest and highest level). The color temperature is assumed to have 5 levels between 2700 K and 6500 K. If your remote steps differently, the sliders may not match the physical light exactly.
+- The remote has 18 brightness levels (17 presses between the lowest and highest level) and 13 color temperature levels (12 presses between the warmest and coolest level, 2700 K to 6500 K).
 - The last known brightness and color temperature are kept when the light is turned off.
 - Until the first command is sent, the on/off state, brightness and color temperature are unknown.
 

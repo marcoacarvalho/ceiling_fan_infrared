@@ -18,5 +18,5 @@
   "integration_type": "device",
   "iot_class": "assumed_state",
   "issue_tracker": "https://github.com/marcoacarvalho/ceiling_fan_infrared/issues",
-  "version": "0.2.2"
+  "version": "0.2.3"
 }
